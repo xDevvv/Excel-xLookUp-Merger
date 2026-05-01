@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Excel Diff Merger — Safe Live File Updater</title>
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Syne:wght@400;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+        <link rel="stylesheet" href="style.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <div class="wrap">
+            <!-- TOP BAR -->
+            <div class="topbar">
+                <div class="topbar-logo">
+                    Excel Diff Merger
+                    <span class="topbar-logo-badge">SAFE MODE</span>
+                </div>
+                <div class="topbar-meta">NO FILE IS OVERWRITTEN · 100% CLIENT-SIDE</div>
+            </div>
+
+            <div class="main">
+
+                <!-- TITLE -->
+                <div class="page-title">
+                    <h1>Merge without <span>overwriting</span></h1>
+                    <p>See exactly what will change before anything is applied. Download a change report or a patched copy — your live Excel A file is never touched.</p>
+                </div>
+
+                <div class="safe-notice">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Your colleagues' live file is always safe — only you decide what gets applied
+                </div>
+
+                <!-- STEP RAIL -->
+                <div class="step-rail">
+                    <div class="step-node active" id="pill-1">
+                        <div class="step-circle" id="sc1">1</div>
+                        <div class="step-label">Upload Files</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step-node" id="pill-2">
+                        <div class="step-circle" id="sc2">2</div>
+                        <div class="step-label">Configure</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step-node" id="pill-3">
+                        <div class="step-circle" id="sc3">3</div>
+                        <div class="step-label">Map Columns</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step-node" id="pill-4">
+                        <div class="step-circle" id="sc4">4</div>
+                        <div class="step-label">Diff Report</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step-node" id="pill-5">
+                        <div class="step-circle" id="sc5">5</div>
+                        <div class="step-label">Download</div>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 1: UPLOAD ===== -->
+                <div class="panel active" id="panel-1">
+                    <div class="hint-box">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        Upload the <strong>current Excel A</strong> (your live file as it is now) and <strong>Excel B</strong> (the source of new values). The app will compare them and show you a diff before anything is changed.
+                    </div>
+
+                    <div class="upload-grid">
+                    <div class="upload-zone" id="zoneA" onclick="triggerFile('A')" ondragover="dov(event,'A')" ondragleave="dlv('A')" ondrop="drop(event,'A')">
+                        <div class="done-tick">✓</div>
+                        <div class="upload-tag">Excel A — live file (current state)</div>
+                        <div class="upload-emoji">📋</div>
+                        <h4>Upload Excel A</h4>
+                        <p id="pA">Your main live file. This file will NOT be modified.</p>
+                        <div class="upload-meta" id="metaA"></div>
+                    </div>
+
+                    <div class="upload-zone" id="zoneB" onclick="triggerFile('B')" ondragover="dov(event,'B')" ondragleave="dlv('B')" ondrop="drop(event,'B')">
+                        <div class="done-tick">✓</div>
+                        <div class="upload-tag">Excel B — lookup source (new values)</div>
+                        <div class="upload-emoji">🔍</div>
+                        <h4>Upload Excel B</h4>
+                        <p id="pB">Your reference file containing the updated values.</p>
+                        <div class="upload-meta" id="metaB"></div>
+                    </div>
+                    </div>
+
+                    <input type="file" id="fA" accept=".xlsx,.xls,.csv" onchange="onFile('A',this)">
+                    <input type="file" id="fB" accept=".xlsx,.xls,.csv" onchange="onFile('B',this)">
+
+                    <div class="nav-row">
+                        <span></span>
+                        <button class="btn btn-ink" id="next1" onclick="go(2)" disabled>
+                            Next: Configure
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 2: CONFIGURE ===== -->
+                <div class="panel" id="panel-2">
+                    <div class="card">
+                    <div class="card-header">
+                        <h3>Sheet & Key Column</h3>
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">XLOOKUP match key</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                        <div class="form-field">
+                            <label>Sheet in Excel A</label>
+                            <select id="sA"></select>
+                        </div>
+                        <div class="form-field">
+                            <label>Sheet in Excel B</label>
+                            <select id="sB"></select>
+                        </div>
+                        <div class="form-field">
+                            <label>Key column in Excel A</label>
+                            <select id="kA"></select>
+                        </div>
+                        <div class="form-field">
+                            <label>Key column in Excel B</label>
+                            <select id="kB"></select>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button class="btn btn-outline" onclick="go(1)">← Back</button>
+                        <button class="btn btn-ink" onclick="go(3)">Next: Map Columns →</button>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 3: MAP COLUMNS ===== -->
+                <div class="panel" id="panel-3">
+                    <div class="hint-box">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        Map which columns from Excel B should update which columns in Excel A. The diff will only compare these mapped columns.
+                    </div>
+
+                    <div class="card">
+                    <div class="card-header">
+                        <h3>Column Mappings</h3>
+                        <span id="mapCount" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">0 mappings</span>
+                    </div>
+                    <table class="map-table">
+                        <thead>
+                        <tr>
+                            <th>From Excel B (source)</th>
+                            <th style="width:40px;text-align:center">→</th>
+                            <th>Into Excel A (target)</th>
+                            <th style="width:40px"></th>
+                        </tr>
+                        </thead>
+                        <tbody id="mapBody"></tbody>
+                    </table>
+                    <button class="add-map-btn" onclick="addMap()">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add column mapping
+                    </button>
+                    </div>
+
+                    <div id="formulaPreviewBox" class="card" style="display:none">
+                        <div class="card-header">
+                            <h3>Formula Preview</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="formula-box on" id="formulaText"></div>
+                        </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button class="btn btn-outline" onclick="go(2)">← Back</button>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-outline" onclick="showFormula()">Preview formula</button>
+                            <button class="btn btn-ink" onclick="runDiff()">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                            Run Diff Analysis →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 4: DIFF REPORT ===== -->
+                <div class="panel" id="panel-4">
+
+                    <div class="progress-wrap" id="prog">
+                        <div class="progress-bar-track">
+                            <div class="progress-bar-fill" id="progFill"></div>
+                        </div>
+                        <div class="progress-text" id="progText">Analyzing differences...</div>
+                    </div>
+
+                    <div id="diffContent" style="display:none">
+                        <div class="diff-summary-bar" id="diffSummary"></div>
+
+                        <div class="diff-toolbar">
+                            <div class="diff-search">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            <input type="text" id="searchInput" placeholder="Search by key value..." oninput="filterDiff()">
+                            </div>
+                            <div class="filter-tabs">
+                            <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+                            <button class="filter-tab" onclick="setFilter('changed',this)">Changed</button>
+                            <button class="filter-tab" onclick="setFilter('nochange',this)">No Change</button>
+                            <button class="filter-tab" onclick="setFilter('nomatch',this)">No Match</button>
+                            </div>
+                        </div>
+
+                        <div class="diff-table-wrap">
+                            <table class="diff-table">
+                            <thead>
+                                <tr>
+                                <th>Row #</th>
+                                <th>Key Value</th>
+                                <th>Column</th>
+                                <th>Current Value (A)</th>
+                                <th>New Value (B)</th>
+                                <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="diffBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="nav-row">
+                            <button class="btn btn-outline" onclick="go(3)">← Back</button>
+                            <button class="btn btn-ink" onclick="go(5)">
+                                Proceed to Download →
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== STEP 5: DOWNLOAD ===== -->
+                <div class="panel" id="panel-5">
+                    <div class="hint-box">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span><strong>Your live Excel A file is never overwritten.</strong> Choose how you want to apply the changes — download a diff report to apply manually, or download a pre-merged copy to replace the file yourself when it's safe.</span>
+                    </div>
+
+                    <div class="download-options">
+
+                        <div class="download-option">
+                            <h4>📄 Download Diff Report</h4>
+                            <p>An Excel file showing every cell that will change — old value vs new value. Apply the changes manually in Excel A at your own pace without risk.</p>
+                            <button class="btn btn-outline" onclick="downloadDiffReport()">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Download Diff Report (.xlsx)
+                            </button>
+                        </div>
+
+                        <div class="download-option">
+                            <h4>✅ Download Merged Copy</h4>
+                            <p>A fully updated copy of Excel A with all changes applied. This is a <em>new file</em> — your original live file is untouched. Replace it yourself when no one is editing.</p>
+                            <button class="btn btn-green" onclick="downloadMerged()">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Download Merged Copy (.xlsx)
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="card">
+                    <div class="card-header"><h3>How to safely apply the merged copy</h3></div>
+                    <div class="card-body" style="font-size:13px;color:var(--text2);line-height:2;">
+                        <div>① Ask your colleagues to <strong style="color:var(--ink)">save and close</strong> Excel A temporarily</div>
+                        <div>② <strong style="color:var(--ink)">Rename</strong> the original Excel A as a backup (e.g. <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--surface3);padding:1px 5px;border-radius:3px">ExcelA_backup_DATE.xlsx</code>)</div>
+                        <div>③ <strong style="color:var(--ink)">Copy</strong> the downloaded merged file to the shared location</div>
+                        <div>④ <strong style="color:var(--ink)">Rename</strong> it to match the original filename</div>
+                        <div>⑤ Colleagues can <strong style="color:var(--ink)">re-open</strong> the file and resume editing</div>
+                    </div>
+                    </div>
+
+                    <div class="nav-row">
+                        <button class="btn btn-outline" onclick="go(4)">← Back to Diff</button>
+                        <button class="btn btn-outline" onclick="resetAll()">Start Over</button>
+                    </div>
+                </div>
+
+            </div><!-- /main -->
+        </div><!-- /wrap -->
+    </body>
+</html>
